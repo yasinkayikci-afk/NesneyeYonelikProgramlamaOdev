@@ -46,13 +46,13 @@ namespace AkilliEvProjesi
             get { return _parlaklik; }
             set
             {
-                if (value >= 1 && value <= 100)
+                if (value >= 1 && value < 100)
                 {
                     _parlaklik = value;
                 }
                 else
                 {
-                    Console.WriteLine("Hata: Parlaklık yalnızca 1-100 arasında olabilir!");
+                    Console.WriteLine("Hata:Parlaklık 1-100 arasında olmalıdır.");
                 }
             }
         }
@@ -70,43 +70,43 @@ namespace AkilliEvProjesi
         public override void BilgileriGoster()
         {
             base.BilgileriGoster();
-            Console.WriteLine($" | Tür: Lamba | Parlaklık: %{Parlaklik}");
+            Console.WriteLine($"Tür: Lamba , Parlaklık: %{Parlaklik}");
         }
     }
 
     class Klima : Cihaz, IAyarlanabilir
     {
-        private int _hedefSicaklik;
-        public int HedefSicaklik
+        private int _sicaklik;
+        public int Sicaklik
         {
-            get { return _hedefSicaklik; }
+            get { return _sicaklik; }
             set
             {
                 if (value >= 16 && value <= 30)
                 {
-                    _hedefSicaklik = value;
+                    _sicaklik = value;
                 }
                 else
                 {
-                    Console.WriteLine("Hata: Hedef sıcaklık yalnızca 16-30 °C arasında olabilir!");
+                    Console.WriteLine("Hata: Sıcaklık 16-30 °C arasında olmalıdır.");
                 }
             }
         }
 
         public Klima(int kimlik, string ad) : base(kimlik, ad)
         {
-            HedefSicaklik = 24;
+            Sicaklik = 25;
         }
 
         public void DegerAyarla(int yeniDeger)
         {
-            HedefSicaklik = yeniDeger;
+            Sicaklik = yeniDeger;
         }
 
         public override void BilgileriGoster()
         {
             base.BilgileriGoster();
-            Console.WriteLine($" | Tür: Klima | Hedef Sıcaklık: {HedefSicaklik} °C");
+            Console.WriteLine($"Tür: Klima , Hedef Sıcaklık: {Sicaklik} °C");
         }
     }
 
@@ -119,7 +119,7 @@ namespace AkilliEvProjesi
         public override void BilgileriGoster()
         {
             base.BilgileriGoster();
-            Console.WriteLine(" | Tür: Güvenlik Sistemi");
+            Console.WriteLine("Tür: Güvenlik Sistemi");
         }
     }
 
@@ -139,7 +139,7 @@ namespace AkilliEvProjesi
                 Console.WriteLine("2- Yeni Cihaz Ekle");
                 Console.WriteLine("3- Cihaz Aç");
                 Console.WriteLine("4- Cihaz Kapat");
-                Console.WriteLine("5- Cihaz Ayarla (Parlaklık / Sıcaklık)");
+                Console.WriteLine("5- Cihaz Ayarla");
                 Console.WriteLine("6- Çıkış");
                 Console.Write("Seçiminiz: ");
                 string secim = Console.ReadLine();
@@ -194,8 +194,7 @@ namespace AkilliEvProjesi
                         }
                         else
                         {
-                            Console.WriteLine("Geçersiz tür girdiniz, varsayılan olarak Lamba eklendi.");
-                            yeniCihaz = new Lamba(yeniKimlik, yeniAd);
+                            Console.WriteLine("Geçersiz tür girdiniz ");
                         }
 
                         cihazlar.Add(yeniCihaz);
@@ -244,19 +243,27 @@ namespace AkilliEvProjesi
                     {
                         Console.WriteLine($"Hata: {id} kimliğine sahip bir cihaz bulunamadı!");
                     }
-                    else if (bulunan is IAyarlanabilir ayarlanabilirCihaz)
+                    else if (!(bulunan is IAyarlanabilir ayarlanabilirCihaz))
                     {
-                        if (bulunan is Lamba)
-                            Console.Write("Yeni parlaklık değerini girin (1-100): ");
-                        else if (bulunan is Klima)
-                            Console.Write("Yeni hedef sıcaklık değerini girin (16-30): ");
-
-                        int yeniDeger = int.Parse(Console.ReadLine());
-                        ayarlanabilirCihaz.DegerAyarla(yeniDeger);
+                        Console.WriteLine($"Hata: {bulunan.Ad} ayarlanabilir bir cihaz değildir!");
+                    }
+                    else if (!bulunan.AcikMi)
+                    {
+                        Console.WriteLine($"Hata: {bulunan.Ad} kapalı durumda! Ayar yapabilmek için önce cihazı açmalısınız.");
                     }
                     else
                     {
-                        Console.WriteLine($"Hata: {bulunan.Ad} ayarlanabilir bir cihaz değildir!");
+                        if (bulunan is Lamba)
+                        {
+                            Console.Write("Yeni parlaklık değerini girin (1-100): ");
+                        }
+                        else if (bulunan is Klima)
+                        {
+                            Console.Write("Yeni hedef sıcaklık değerini girin (16-30): ");
+                        }
+
+                        int yeniDeger = int.Parse(Console.ReadLine());
+                        ayarlanabilirCihaz.DegerAyarla(yeniDeger);
                     }
                 }
                 else if (secim == "6")
