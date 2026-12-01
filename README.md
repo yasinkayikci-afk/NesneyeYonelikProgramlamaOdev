@@ -1,4 +1,5 @@
 ## Hafta 2 Güncellemeleri
+Hafta1 in Kodları odev.cs isimli dosyanın içinde ayrı olarak mevcuttur 
 
 Hafta 1'deki `Cihaz` sınıfı Hafta 2'de nasıl değişti?**
   Hafta 1'de doğrudan nesne üretilebilen standart bir sınıf olan `Cihaz`, ortak özellikleri (`Kimlik`, `Ad`, `AcikMi`) ve temel davranışları
