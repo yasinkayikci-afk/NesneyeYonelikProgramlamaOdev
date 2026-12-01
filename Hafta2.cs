@@ -3,25 +3,21 @@ using System.Collections.Generic;
 
 namespace AkilliEvProjesi
 {
-    enum CihazTuru
+    interface IAyarlanabilir
     {
-        Lamba,
-        Klima,
-        GuvenlikSistemi
+        void DegerAyarla(int yeniDeger);
     }
 
-    class Cihaz
+    abstract class Cihaz
     {
         public int Kimlik { get; set; }
         public string Ad { get; set; }
-        public CihazTuru Tur { get; set; }
         public bool AcikMi { get; set; }
 
-        public Cihaz(int kimlik, string ad, CihazTuru tur)
+        public Cihaz(int kimlik, string ad)
         {
             Kimlik = kimlik;
             Ad = ad;
-            Tur = tur;
             AcikMi = false;
         }
 
@@ -34,10 +30,96 @@ namespace AkilliEvProjesi
         {
             AcikMi = false;
         }
-        public void BilgileriGoster()
+
+        public virtual void BilgileriGoster()
         {
             string durum = AcikMi ? "Açık" : "Kapalı";
-            Console.WriteLine($"Kimlik: {Kimlik} | Ad: {Ad} | Tür: {Tur} | Durum: {durum}");
+            Console.Write($"Kimlik: {Kimlik} | Ad: {Ad} | Durum: {durum}");
+        }
+    }
+
+    class Lamba : Cihaz, IAyarlanabilir
+    {
+        private int _parlaklik;
+        public int Parlaklik
+        {
+            get { return _parlaklik; }
+            set
+            {
+                if (value >= 1 && value <= 100)
+                {
+                    _parlaklik = value;
+                }
+                else
+                {
+                    Console.WriteLine("Hata: Parlaklık yalnızca 1-100 arasında olabilir!");
+                }
+            }
+        }
+
+        public Lamba(int kimlik, string ad) : base(kimlik, ad)
+        {
+            Parlaklik = 50;
+        }
+
+        public void DegerAyarla(int yeniDeger)
+        {
+            Parlaklik = yeniDeger;
+        }
+
+        public override void BilgileriGoster()
+        {
+            base.BilgileriGoster();
+            Console.WriteLine($" | Tür: Lamba | Parlaklık: %{Parlaklik}");
+        }
+    }
+
+    class Klima : Cihaz, IAyarlanabilir
+    {
+        private int _hedefSicaklik;
+        public int HedefSicaklik
+        {
+            get { return _hedefSicaklik; }
+            set
+            {
+                if (value >= 16 && value <= 30)
+                {
+                    _hedefSicaklik = value;
+                }
+                else
+                {
+                    Console.WriteLine("Hata: Hedef sıcaklık yalnızca 16-30 °C arasında olabilir!");
+                }
+            }
+        }
+
+        public Klima(int kimlik, string ad) : base(kimlik, ad)
+        {
+            HedefSicaklik = 24;
+        }
+
+        public void DegerAyarla(int yeniDeger)
+        {
+            HedefSicaklik = yeniDeger;
+        }
+
+        public override void BilgileriGoster()
+        {
+            base.BilgileriGoster();
+            Console.WriteLine($" | Tür: Klima | Hedef Sıcaklık: {HedefSicaklik} °C");
+        }
+    }
+
+    class GuvenlikSistemi : Cihaz
+    {
+        public GuvenlikSistemi(int kimlik, string ad) : base(kimlik, ad)
+        {
+        }
+
+        public override void BilgileriGoster()
+        {
+            base.BilgileriGoster();
+            Console.WriteLine(" | Tür: Güvenlik Sistemi");
         }
     }
 
@@ -46,9 +128,9 @@ namespace AkilliEvProjesi
         static void Main(string[] args)
         {
             List<Cihaz> cihazlar = new List<Cihaz>();
-            cihazlar.Add(new Cihaz(1, "Salon Lambası", CihazTuru.Lamba));
-            cihazlar.Add(new Cihaz(2, "Yatak Odası Kliması", CihazTuru.Klima));
-            cihazlar.Add(new Cihaz(3, "Giriş Güvenlik Sistemi", CihazTuru.GuvenlikSistemi));
+            cihazlar.Add(new Lamba(1, "Salon Lambası"));
+            cihazlar.Add(new Klima(2, "Yatak Odası Kliması"));
+            cihazlar.Add(new GuvenlikSistemi(3, "Giriş Güvenlik Sistemi"));
 
             while (true)
             {
@@ -57,7 +139,8 @@ namespace AkilliEvProjesi
                 Console.WriteLine("2- Yeni Cihaz Ekle");
                 Console.WriteLine("3- Cihaz Aç");
                 Console.WriteLine("4- Cihaz Kapat");
-                Console.WriteLine("5- Çıkış");
+                Console.WriteLine("5- Cihaz Ayarla (Parlaklık / Sıcaklık)");
+                Console.WriteLine("6- Çıkış");
                 Console.Write("Seçiminiz: ");
                 string secim = Console.ReadLine();
 
@@ -96,25 +179,25 @@ namespace AkilliEvProjesi
                         Console.Write("Cihaz Türü Seçin (1: Lamba, 2: Klima, 3: Güvenlik Sistemi): ");
                         int turSecim = int.Parse(Console.ReadLine());
 
-                        CihazTuru secilenTur = CihazTuru.Lamba;
+                        Cihaz yeniCihaz = null;
                         if (turSecim == 1)
                         {
-                            secilenTur = CihazTuru.Lamba;
+                            yeniCihaz = new Lamba(yeniKimlik, yeniAd);
                         }
                         else if (turSecim == 2)
                         {
-                            secilenTur = CihazTuru.Klima;
+                            yeniCihaz = new Klima(yeniKimlik, yeniAd);
                         }
                         else if (turSecim == 3)
                         {
-                            secilenTur = CihazTuru.GuvenlikSistemi;
+                            yeniCihaz = new GuvenlikSistemi(yeniKimlik, yeniAd);
                         }
                         else
                         {
-                            Console.WriteLine("Geçersiz tür girdiniz, varsayılan olarak Lamba seçildi.");
+                            Console.WriteLine("Geçersiz tür girdiniz, varsayılan olarak Lamba eklendi.");
+                            yeniCihaz = new Lamba(yeniKimlik, yeniAd);
                         }
 
-                        Cihaz yeniCihaz = new Cihaz(yeniKimlik, yeniAd, secilenTur);
                         cihazlar.Add(yeniCihaz);
                         Console.WriteLine($"{yeniAd} başarıyla eklendi.");
                     }
@@ -124,16 +207,7 @@ namespace AkilliEvProjesi
                     Console.Write("Açılacak cihazın kimliği: ");
                     int id = int.Parse(Console.ReadLine());
 
-                    Cihaz bulunan = null;
-                    foreach (Cihaz c in cihazlar)
-                    {
-                        if (c.Kimlik == id)
-                        {
-                            bulunan = c;
-                            break;
-                        }
-                    }
-
+                    Cihaz bulunan = CihazBul(cihazlar, id);
                     if (bulunan == null)
                     {
                         Console.WriteLine($"Hata: {id} kimliğine sahip bir cihaz bulunamadı!");
@@ -149,16 +223,7 @@ namespace AkilliEvProjesi
                     Console.Write("Kapatılacak cihazın kimliği: ");
                     int id = int.Parse(Console.ReadLine());
 
-                    Cihaz bulunan = null;
-                    foreach (Cihaz c in cihazlar)
-                    {
-                        if (c.Kimlik == id)
-                        {
-                            bulunan = c;
-                            break;
-                        }
-                    }
-
+                    Cihaz bulunan = CihazBul(cihazlar, id);
                     if (bulunan == null)
                     {
                         Console.WriteLine($"Hata: {id} kimliğine sahip bir cihaz bulunamadı!");
@@ -171,6 +236,31 @@ namespace AkilliEvProjesi
                 }
                 else if (secim == "5")
                 {
+                    Console.Write("Ayarlanacak cihazın kimliği: ");
+                    int id = int.Parse(Console.ReadLine());
+
+                    Cihaz bulunan = CihazBul(cihazlar, id);
+                    if (bulunan == null)
+                    {
+                        Console.WriteLine($"Hata: {id} kimliğine sahip bir cihaz bulunamadı!");
+                    }
+                    else if (bulunan is IAyarlanabilir ayarlanabilirCihaz)
+                    {
+                        if (bulunan is Lamba)
+                            Console.Write("Yeni parlaklık değerini girin (1-100): ");
+                        else if (bulunan is Klima)
+                            Console.Write("Yeni hedef sıcaklık değerini girin (16-30): ");
+
+                        int yeniDeger = int.Parse(Console.ReadLine());
+                        ayarlanabilirCihaz.DegerAyarla(yeniDeger);
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Hata: {bulunan.Ad} ayarlanabilir bir cihaz değildir!");
+                    }
+                }
+                else if (secim == "6")
+                {
                     Console.WriteLine("Çıkış yapılıyor...");
                     break;
                 }
@@ -179,6 +269,18 @@ namespace AkilliEvProjesi
                     Console.WriteLine("Hatalı seçim yaptınız, tekrar deneyin.");
                 }
             }
+        }
+
+        static Cihaz CihazBul(List<Cihaz> liste, int id)
+        {
+            foreach (Cihaz c in liste)
+            {
+                if (c.Kimlik == id)
+                {
+                    return c;
+                }
+            }
+            return null;
         }
     }
 }
